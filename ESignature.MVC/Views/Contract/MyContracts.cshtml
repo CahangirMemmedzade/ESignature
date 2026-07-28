@@ -1,0 +1,63 @@
+@using ESignature.BLL.DTOs
+@model IEnumerable<ContractDto>
+
+@{
+    ViewData["Title"] = "Müqavilələrim";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">Müqavilələrim</h2>
+                <a href="@Url.Action("Create")" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Yeni Müqavilə
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var contract in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Müqavilə #@contract.Id</h5>
+                            <p class="card-text text-muted small">
+                                <i class="bi bi-calendar"></i> @contract.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                            </p>
+                            <div class="mb-3">
+                                <span class="badge bg-@(contract.Status == ESignature.DAL.Entities.Enum.ContractStatus.FullySigned ? "success" : contract.Status == ESignature.DAL.Entities.Enum.ContractStatus.Pending ? "warning" : contract.Status == ESignature.DAL.Entities.Enum.ContractStatus.Rejected ? "danger" : "secondary")">
+                                    @contract.Status
+                                </span>
+                            </div>
+                            <p class="card-text"><small>Şablon ID: @contract.TemplateId</small></p>
+                        </div>
+                        <div class="card-footer bg-white border-top">
+                            <div class="btn-group btn-group-sm w-100" role="group">
+                                <a href="@Url.Action("Details", new { id = contract.Id })" class="btn btn-outline-primary">Bax</a>
+                                <a href="@Url.Action("Edit", new { id = contract.Id })" class="btn btn-outline-secondary">Redaktə</a>
+                                <form asp-action="Delete" asp-route-id="@contract.Id" method="post" style="display:inline;">
+                                    <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Silmək istədiyinizə əminsiniz?')">Sil</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-5" role="alert">
+            <h5 class="mb-3">Heç bir müqavilə tapılmadı</h5>
+            <p class="mb-3">Yeni bir müqavilə yaratmaq üçün aşağıdakı düyməni klikləyin</p>
+            <a href="@Url.Action("Create")" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Yeni Müqavilə Yaratın
+            </a>
+        </div>
+    }
+</div>

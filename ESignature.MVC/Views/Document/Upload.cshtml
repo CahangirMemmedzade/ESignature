@@ -1,0 +1,74 @@
+@model ESignature.MVC.Controllers.DocumentController
+
+@{
+    ViewData["Title"] = "Sənəd Yüklə";
+    var contractId = (int)ViewData["ContractId"];
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Sənəd Yüklə - Müqavilə #@contractId</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Upload" asp-route-contractId="@contractId" method="post" enctype="multipart/form-data">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-4">
+                            <label for="file" class="form-label fw-bold">Sənəd Seçin <span class="text-danger">*</span></label>
+                            <div class="input-group input-group-lg">
+                                <input type="file" class="form-control" id="file" name="file" accept=".pdf,.doc,.docx,.txt" required>
+                                <label class="input-group-text" for="file">
+                                    <i class="bi bi-file-earmark-arrow-up"></i> Seçin
+                                </label>
+                            </div>
+                            <small class="form-text text-muted d-block mt-2">
+                                Dəstəklənən formatlar: PDF, DOC, DOCX, TXT (Maksimum: 10MB)
+                            </small>
+                        </div>
+
+                        <div class="alert alert-info mb-4">
+                            <i class="bi bi-info-circle"></i> 
+                            <strong>Qeyd:</strong> Yüklədiyiniz sənəd təhlükəsiz saxlanılacaq və SHA-256 heşi ilə qorunacaq.
+                        </div>
+
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+                            <a href="@Url.Action("Details", "Contract", new { id = contractId })" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Ləğv Et
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-cloud-upload"></i> Yüklə
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById("file").addEventListener("change", function() {
+            const file = this.files[0];
+            if (file) {
+                const maxSize = 10 * 1024 * 1024; // 10MB
+                if (file.size > maxSize) {
+                    alert("Fayl çox böyükdür. Maksimum 10MB yüklə bilərsiniz.");
+                    this.value = "";
+                } else {
+                    console.log("Fayl seçildi: " + file.name + " (" + (file.size / 1024 / 1024).toFixed(2) + "MB)");
+                }
+            }
+        });
+    </script>
+}

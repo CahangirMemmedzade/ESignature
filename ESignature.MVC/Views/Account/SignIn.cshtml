@@ -1,0 +1,127 @@
+﻿@model ESignature.BLL.Dto.SignInDto
+
+@{
+    ViewData["Title"] = "Qeydiyyat";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-6">
+        <h2 class="mb-4 text-center">Qeydiyyatdan keçin</h2>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <form asp-controller="Account" asp-action="SignIn" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label">Şəxs növü</label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input person-type-radio" type="radio"
+                           name="PersonType" id="personTypeFiziki" value="Fiziki" checked />
+                    <label class="form-check-label" for="personTypeFiziki">Fiziki şəxs</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input person-type-radio" type="radio"
+                           name="PersonType" id="personTypeHuquqi" value="Huquqi" />
+                    <label class="form-check-label" for="personTypeHuquqi">Hüquqi şəxs</label>
+                </div>
+            </div>
+
+            <!-- Fiziki şəxs sahələri -->
+            <div id="fizikiFields">
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Ad</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Surname" class="form-label">Soyad</label>
+                    <input asp-for="Surname" class="form-control" />
+                    <span asp-validation-for="Surname" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="FatherName" class="form-label">Ata adı</label>
+                    <input asp-for="FatherName" class="form-control" />
+                    <span asp-validation-for="FatherName" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Hüquqi şəxs sahələri -->
+            <div id="huquqiFields" style="display:none;">
+                <div class="mb-3">
+                    <label asp-for="CompanyName" class="form-label">Şirkət adı</label>
+                    <input asp-for="CompanyName" class="form-control" />
+                    <span asp-validation-for="CompanyName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="PersonInfo" class="form-label">Nümayəndə məlumatı</label>
+                    <textarea asp-for="PersonInfo" class="form-control"></textarea>
+                    <span asp-validation-for="PersonInfo" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Ortaq sahələr -->
+            <div class="mb-3">
+                <label asp-for="FinOrVoen" class="form-label" id="finOrVoenLabel">FIN kodu</label>
+                <input asp-for="FinOrVoen" class="form-control" />
+                <span asp-validation-for="FinOrVoen" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label">Email</label>
+                <input asp-for="Email" type="email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifrə</label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="ConfirmPassword" class="form-label">Şifrənin təkrarı</label>
+                <input asp-for="ConfirmPassword" type="password" class="form-control" />
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Qeydiyyatdan keç</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <span>Artıq hesabınız var?</span>
+            <a asp-controller="Account" asp-action="Login">Daxil olun</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const fizikiRadio = document.getElementById('personTypeFiziki');
+        const huquqiRadio = document.getElementById('personTypeHuquqi');
+        const fizikiFields = document.getElementById('fizikiFields');
+        const huquqiFields = document.getElementById('huquqiFields');
+        const finOrVoenLabel = document.getElementById('finOrVoenLabel');
+
+        function toggleFields() {
+            if (fizikiRadio.checked) {
+                fizikiFields.style.display = 'block';
+                huquqiFields.style.display = 'none';
+                finOrVoenLabel.textContent = 'FIN kodu';
+            } else {
+                fizikiFields.style.display = 'none';
+                huquqiFields.style.display = 'block';
+                finOrVoenLabel.textContent = 'VÖEN kodu';
+            }
+        }
+
+        fizikiRadio.addEventListener('change', toggleFields);
+        huquqiRadio.addEventListener('change', toggleFields);
+
+        toggleFields(); // ilkin vəziyyət
+    </script>
+}

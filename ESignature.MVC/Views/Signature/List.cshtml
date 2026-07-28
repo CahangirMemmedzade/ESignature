@@ -1,0 +1,66 @@
+@using ESignature.BLL.DTOs
+@model IEnumerable<SignatureDto>
+
+@{
+    ViewData["Title"] = "İmzalar Siyahısı";
+    var contract = ViewData["Contract"] as ContractDto;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">İmzalar - Müqavilə #@contract.Id</h2>
+                <a href="@Url.Action("Details", "Contract", new { id = contract.Id })" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Geri
+                </a>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            @foreach (var signature in Model)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">İmzala #@signature.Id</h6>
+                                            <p class="mb-1 text-muted">
+                                                <small>
+                                                    <i class="bi bi-calendar"></i> @signature.Timestamp.ToString("dd.MM.yyyy HH:mm:ss")
+                                                </small>
+                                            </p>
+                                            <p class="mb-0 text-muted">
+                                                <small>
+                                                    <i class="bi bi-pen-fill"></i> Tip: <code>@signature.SignatureType</code> |
+                                                    <i class="bi bi-globe"></i> IP: @signature.IpAddress
+                                                </small>
+                                            </p>
+                                        </div>
+                                        <span class="badge bg-success">Təsdiqləndi</span>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-5" role="alert">
+            <h5 class="mb-3">Heç bir imza tapılmadı</h5>
+            <p class="mb-3">Bu müqavilə hələ imzalanmamışdır</p>
+            <a href="@Url.Action("Sign", new { contractId = contract.Id })" class="btn btn-primary">
+                <i class="bi bi-pen-fill"></i> İndi İmzalayın
+            </a>
+        </div>
+    }
+</div>

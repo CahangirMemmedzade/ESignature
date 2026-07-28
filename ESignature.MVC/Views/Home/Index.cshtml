@@ -1,0 +1,148 @@
+﻿@using ESignature.BLL.DTOs
+@model IEnumerable<ContractDto>
+
+@{
+    ViewData["Title"] = "Ana səhifə";
+}
+
+<div class="container-fluid py-5">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-lg-8 mx-auto text-center">
+            <h1 class="display-4 fw-bold mb-3">ESignature Platformasına Xoş Gəlmisiniz</h1>
+            <p class="lead text-muted mb-4">Elektron müqavilə yaratma, idarə etmə və imzalama platforması</p>
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="@Url.Action("Create", "Contract")" class="btn btn-primary btn-lg">
+                    <i class="bi bi-file-earmark-plus"></i> Yeni Müqavilə
+                </a>
+                <a href="@Url.Action("Index", "Template")" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-file-earmark-text"></i> Şablonları Gör
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="row mb-5">
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 text-primary mb-2">
+                        <i class="bi bi-file-earmark-check"></i>
+                    </div>
+                    <h5 class="card-title">Müqavilələrim</h5>
+                    <p class="card-text display-6 fw-bold">@ViewData["ContractsCount"]</p>
+                    <a href="@Url.Action("MyContracts", "Contract")" class="btn btn-sm btn-outline-primary">Baxış</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 text-success mb-2">
+                        <i class="bi bi-file-earmark-template"></i>
+                    </div>
+                    <h5 class="card-title">Mövcud Şablonlar</h5>
+                    <p class="card-text display-6 fw-bold">
+                        @{
+                            var templates = ViewData["Templates"] as List<TemplateDto>;
+                            <span>@(templates?.Count ?? 0)</span>
+                        }
+                    </p>
+                    <a href="@Url.Action("Index", "Template")" class="btn btn-sm btn-outline-success">Gör</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body text-center">
+                    <div class="display-6 text-info mb-2">
+                        <i class="bi bi-pen-fill"></i>
+                    </div>
+                    <h5 class="card-title">İmzalama</h5>
+                    <p class="card-text text-muted">Sənədlərinizi sürətli imzalayın</p>
+                    <a href="@Url.Action("MyContracts", "Contract")" class="btn btn-sm btn-outline-info">Başla</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Contracts Section -->
+    @if (Model.Any())
+    {
+        <div class="row">
+            <div class="col-12">
+                <h3 class="mb-4">Son Müqavilələriniz</h3>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Status</th>
+                                <th>Yaradılma Tarixi</th>
+                                <th>Fəaliyyətlər</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var contract in Model.Take(5))
+                            {
+                                <tr>
+                                    <td><strong>#@contract.Id</strong></td>
+                                    <td>
+                                        <span class="badge bg-@(contract.Status == ESignature.DAL.Entities.Enum.ContractStatus.FullySigned ? "success" : contract.Status == ESignature.DAL.Entities.Enum.ContractStatus.Pending ? "warning" : "secondary")">
+                                            @contract.Status
+                                        </span>
+                                    </td>
+                                    <td>@contract.CreatedAt.ToString("dd.MM.yyyy")</td>
+                                    <td>
+                                        <a href="@Url.Action("Details", "Contract", new { id = contract.Id })" class="btn btn-sm btn-info">Bax</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="@Url.Action("MyContracts", "Contract")" class="btn btn-outline-primary">Bütün Müqavilələri Gör</a>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="alert alert-info text-center py-5" role="alert">
+                    <h5 class="mb-3">Hələ müqaviləniz yoxdur</h5>
+                    <p class="mb-3">Yeni bir müqavilə yaratmaq üçün aşağıdakı düyməni klikləyin</p>
+                    <a href="@Url.Action("Create", "Contract")" class="btn btn-primary btn-lg">
+                        <i class="bi bi-plus-circle"></i> Yeni Müqavilə Yaratın
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.btn-primary {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.btn-primary:hover {
+    background-color: #0b5ed7;
+    border-color: #0a58ca;
+}
+</style>

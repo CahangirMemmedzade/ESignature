@@ -1,0 +1,79 @@
+@using ESignature.BLL.DTOs
+@model ContractDto
+
+@{
+    ViewData["Title"] = "Müqavilə Redaktə Et";
+    var templates = ViewData["Templates"] as List<TemplateDto>;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Müqavilə #@Model.Id - Redaktə Et</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="CreatedByUserId" />
+                        <input type="hidden" asp-for="CreatedAt" />
+                        <input type="hidden" asp-for="Status" />
+
+                        <div class="mb-4">
+                            <label asp-for="TemplateId" class="form-label fw-bold">Şablon Seçin <span class="text-danger">*</span></label>
+                            <select asp-for="TemplateId" class="form-select form-select-lg" required>
+                                <option value="">-- Şablon Seçin --</option>
+                                @if (templates != null)
+                                {
+                                    @foreach (var template in templates)
+                                    {
+                                        <option value="@template.Id" selected="@(template.Id == Model.TemplateId)">
+                                            @template.Description - @template.Category
+                                        </option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="TemplateId" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-info mb-4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Status:</strong><br/>
+                                    <span class="badge bg-@(Model.Status == ESignature.DAL.Entities.Enum.ContractStatus.FullySigned ? "success" : Model.Status == ESignature.DAL.Entities.Enum.ContractStatus.Pending ? "warning" : Model.Status == ESignature.DAL.Entities.Enum.ContractStatus.Rejected ? "danger" : "secondary") fs-6">
+                                        @Model.Status
+                                    </span>
+                                </div>
+                                <div class="col-md-6">
+                                    <strong>Yaradılma Tarixi:</strong><br/>
+                                    <small class="text-muted">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+                            <a href="@Url.Action("Details", new { id = Model.Id })" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Ləğv Et
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Yadda Saxla
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

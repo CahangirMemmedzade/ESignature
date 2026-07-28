@@ -1,0 +1,103 @@
+@using ESignature.BLL.DTOs
+@model ContractDto
+
+@{
+    ViewData["Title"] = "Yeni Müqavilə";
+    var templates = ViewData["Templates"] as List<TemplateDto>;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Yeni Müqavilə Yaratın</h2>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-action="Create" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="TemplateId" class="form-label fw-bold">Şablon Seçin <span class="text-danger">*</span></label>
+                            <select asp-for="TemplateId" class="form-select form-select-lg" required>
+                                <option value="">-- Şablon Seçin --</option>
+                                @if (templates != null)
+                                {
+                                    @foreach (var template in templates)
+                                    {
+                                        <option value="@template.Id">@template.Description - @template.Category</option>
+                                    }
+                                }
+                            </select>
+                            <span asp-validation-for="TemplateId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Müqavilə Şablonu Məlumatları</label>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> Seçilən şablonun detallarını aşağıda görsəniz:
+                                <div id="templateInfo" class="mt-3 p-3 bg-white rounded">
+                                    Şablon seçin...
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-sm-flex justify-content-sm-end">
+                            <a href="@Url.Action("MyContracts")" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-x-circle"></i> Ləğv Et
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-plus-circle"></i> Yaratın
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+
+    <script>
+        document.getElementById("TemplateId").addEventListener("change", function () {
+            const templateId = this.value;
+            const templateInfo = document.getElementById("templateInfo");
+
+            if (!templateId) {
+                templateInfo.innerHTML = "Şablon seçin...";
+                return;
+            }
+
+            const templatesData = [
+            @{
+                var templates = (List<TemplateDto>)ViewData["Templates"];
+                if (templates != null && templates.Any())
+                {
+                    for (int i = 0; i < templates.Count; i++)
+                    {
+                        var t = templates[i];
+                        if (i > 0) { <text>,</text> }
+                        @:{ id: @t.Id, description: '@System.Web.HttpUtility.JavaScriptStringEncode(t.Description ?? "")', category: '@t.Category' }
+                    }
+                }
+            }
+            ];
+
+            const selected = templatesData.find(t => t.id == templateId);
+
+            if (selected) {
+                templateInfo.innerHTML = `
+                    <strong>${selected.description}</strong><br/>
+                    <small class="text-muted">Kateqoriya: ${selected.category}</small>
+                `;
+            }
+        });
+    </script>
+}

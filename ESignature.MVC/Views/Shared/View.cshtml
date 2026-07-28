@@ -1,0 +1,28 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using ESignature.DAL.Entities
+@inject SignInManager<AppUser> SignInManager
+@inject UserManager<AppUser> UserManager
+
+<ul class="navbar-nav">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        <li class="nav-item d-flex align-items-center me-2">
+            <span class="nav-link text-dark">Salam, @User.Identity!.Name!</span>
+        </li>
+        <li class="nav-item">
+            <form asp-controller="Account" asp-action="LogOut" method="post" class="d-flex">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger btn-sm">Çıxış</button>
+            </form>
+        </li>
+    }
+    else
+    {
+        <li class="nav-item">
+            <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Daxil ol</a>
+        </li>
+        <li class="nav-item">
+            <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="SignIn">Qeydiyyat</a>
+        </li>
+    }
+</ul>

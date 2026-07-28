@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ESignature.BLL/ESignature.BLL.csproj" />
+  <Project Path="ESignature.DAL/ESignature.DAL.csproj" />
+  <Project Path="ESignature.MVC/ESignature.MVC.csproj" />
+</Solution>

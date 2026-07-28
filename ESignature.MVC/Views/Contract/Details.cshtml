@@ -1,0 +1,160 @@
+@using ESignature.BLL.DTOs
+@model ContractDto
+
+@{
+    ViewData["Title"] = "Müqavilə Detalları";
+    var document = ViewData["Document"] as DocumentDto;
+    var signatures = ViewData["Signatures"] as IEnumerable<SignatureDto>;
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="mb-0">Müqavilə #@Model.Id</h2>
+                <a href="@Url.Action("MyContracts")" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Geri
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Info Card -->
+        <div class="col-lg-8 mb-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">Müqavilə Məlumatları</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Müqavilə ID</label>
+                            <p class="text-muted">#@Model.Id</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Status</label>
+                            <p>
+                                <span class="badge bg-@(Model.Status == ESignature.DAL.Entities.Enum.ContractStatus.FullySigned ? "success" : Model.Status == ESignature.DAL.Entities.Enum.ContractStatus.Pending ? "warning" : Model.Status == ESignature.DAL.Entities.Enum.ContractStatus.Rejected ? "danger" : "secondary") fs-6">
+                                    @Model.Status
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Şablon ID</label>
+                            <p class="text-muted">#@Model.TemplateId</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Yaradılma Tarixi</label>
+                            <p class="text-muted">@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Document Section -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Sənəd</h5>
+                    @if (document == null)
+                    {
+                        <a href="@Url.Action("Upload", "Document", new { contractId = Model.Id })" class="btn btn-sm btn-primary">
+                            <i class="bi bi-upload"></i> Yüklə
+                        </a>
+                    }
+                </div>
+                <div class="card-body">
+                    @if (document != null)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Fayl</label>
+                            <p class="mb-2">
+                                <a href="@document.FileUrl" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-download"></i> Yüklə
+                                </a>
+                            </p>
+                            <small class="text-muted">Hash: <code>@document.Hash.Substring(0, 20)...</code></small>
+                        </div>
+                        <form asp-action="Delete" asp-controller="Document" asp-route-id="@document.Id" asp-route-contractId="@Model.Id" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Sənədi silmək istədiyinizə əminsiniz?')">
+                                <i class="bi bi-trash"></i> Sil
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle"></i> Sənəd yüklənməmişdir. Yüklə düyməsini istifadə edin.
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- Signatures Section -->
+            <div class="card border-0 shadow-sm mt-4">
+                <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">İmzalar</h5>
+                    <a href="@Url.Action("Sign", "Signature", new { contractId = Model.Id })" class="btn btn-sm btn-success">
+                        <i class="bi bi-pen-fill"></i> İmzala
+                    </a>
+                </div>
+                <div class="card-body">
+                    @if (signatures != null && signatures.Any())
+                    {
+                        <div class="list-group">
+                            @foreach (var signature in signatures)
+                            {
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">İmzala #@signature.Id</h6>
+                                        <small class="text-muted">@signature.Timestamp.ToString("dd.MM.yyyy HH:mm:ss")</small>
+                                    </div>
+                                    <p class="mb-1"><small>Tip: <code>@signature.SignatureType</code></small></p>
+                                    <small class="text-muted">IP: @signature.IpAddress</small>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info mb-0">
+                            <i class="bi bi-info-circle"></i> Hələ imza yoxdur. Müqaviləni imzalamaq üçün İmzala düyməsini klikləyin.
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-light border-bottom">
+                    <h5 class="mb-0">Fəaliyyətlər</h5>
+                </div>
+                <div class="card-body d-grid gap-2">
+                    <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-outline-primary">
+                        <i class="bi bi-pencil"></i> Redaktə Et
+                    </a>
+                    <a href="@Url.Action("List", "Signature", new { contractId = Model.Id })" class="btn btn-outline-info">
+                        <i class="bi bi-list"></i> İmzaları Gör
+                    </a>
+                    @if (Model.Status != ESignature.DAL.Entities.Enum.ContractStatus.FullySigned)
+                    {
+                        <form asp-action="UpdateStatus" asp-route-id="@Model.Id" asp-route-status="FullySigned" method="post" style="display:inline;">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-check-circle"></i> Tamamla
+                            </button>
+                        </form>
+                    }
+                    <form asp-action="Delete" asp-route-id="@Model.Id" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger w-100" onclick="return confirm('Silmək istədiyinizə əminsiniz?')">
+                            <i class="bi bi-trash"></i> Sil
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,47 @@
+@using ESignature.BLL.DTOs
+@model IEnumerable<TemplateDto>
+
+@{
+    ViewData["Title"] = "Şablonlar";
+}
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">Mövcud Şablonlar</h2>
+            <p class="text-muted">Müqavilə yaratmak üçün şablonlardan istifadə edin</p>
+        </div>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row">
+            @foreach (var template in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Şablon #@template.Id</h5>
+                            <p class="card-text text-muted">@template.Description</p>
+                            <div class="mb-3">
+                                <span class="badge bg-info">@template.Category</span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top">
+                            <div class="btn-group btn-group-sm w-100" role="group">
+                                <a href="@Url.Action("Details", new { id = template.Id })" class="btn btn-outline-primary">Bax</a>
+                                <a href="@Url.Action("Create", "Contract", new { templateId = template.Id })" class="btn btn-outline-success">Istifadə Et</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info text-center py-5" role="alert">
+            <h5 class="mb-3">Heç bir şablon tapılmadı</h5>
+        </div>
+    }
+</div>

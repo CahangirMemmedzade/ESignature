@@ -1,0 +1,45 @@
+﻿@model ESignature.BLL.Dto.LogInDto
+
+@{
+    ViewData["Title"] = "Daxil ol";
+}
+
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <h2 class="mb-4 text-center">Hesaba daxil olun</h2>
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <form asp-controller="Account" asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label asp-for="FinOrVoen" class="form-label">FIN və ya VÖEN</label>
+                <input asp-for="FinOrVoen" class="form-control" placeholder="FIN kodu (7 simvol) və ya VÖEN (10 rəqəm)" />
+                <span asp-validation-for="FinOrVoen" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Password" class="form-label">Şifrə</label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input asp-for="RememberMe" class="form-check-input" />
+                <label asp-for="RememberMe" class="form-check-label">Məni xatırla</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">Daxil ol</button>
+        </form>
+
+        <div class="text-center mt-3">
+            <span>Hesabınız yoxdur?</span>
+            <a asp-controller="Account" asp-action="SignIn">Qeydiyyatdan keçin</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
